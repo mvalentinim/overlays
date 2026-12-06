@@ -96,6 +96,9 @@
   .cmds2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   @media (max-width: 560px) { .cmds { grid-template-columns: 1fr; } }
 
+  .quick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .quick .btn { padding: 14px 6px; font-weight: 700; font-size: 17px; }
+  .quick .btn.current { outline: 3px solid var(--live); outline-offset: 1px; }
   .results { display: grid; gap: 8px; }
   .res { display: grid; grid-template-columns: 26px 1fr 96px; gap: 10px; align-items: center; }
   .res .lt { font-weight: 700; text-align: center; }
@@ -161,6 +164,18 @@
 
   <!-- colonna destra: regia -->
   <div>
+    <section class="panel">
+      <h2>Sondaggio rapido · solo lettere</h2>
+      <div class="quick" id="quick">
+        <button class="btn" data-quick="2">A–B</button>
+        <button class="btn" data-quick="3">A–C</button>
+        <button class="btn primary" data-quick="4">A–D<kbd>4</kbd></button>
+        <button class="btn primary" data-quick="5">A–E<kbd>5</kbd></button>
+        <button class="btn" data-quick="6">A–F</button>
+      </div>
+      <p class="note">Un clic e parte: azzera i voti, apre il voto e mostra le percentuali in diretta, senza domanda né testi. Ripremi per la domanda successiva. Da tastiera: <b>2</b>–<b>6</b>.</p>
+    </section>
+
     <section class="panel">
       <h2>In onda</h2>
       <div class="onair">
@@ -288,7 +303,8 @@ $('new').onclick = () => { fillEditor(null); $('f-title').focus(); };
 // ---------- render ----------
 function render() {
   const { polls, live, settings, overlays } = state;
-  const active = polls.find((p) => p.id === live.activeId);
+  const active = state.activePoll;
+  const quickLabel = active && active.quick ? `Sondaggio rapido · A–${LETTERS[active.options.length - 1].toUpperCase()}` : '';
 
   // stato collegamenti
   const po = $('pill-overlay');
@@ -326,7 +342,9 @@ function render() {
   });
 
   // in onda
-  $('live-title').textContent = active ? active.title : 'Seleziona un sondaggio';
+  $('live-title').textContent = active ? (quickLabel || active.title) : 'Seleziona un sondaggio';
+  document.querySelectorAll('[data-quick]').forEach((b) =>
+    b.classList.toggle('current', !!quickLabel && Number(b.dataset.quick) === active.options.length));
   const bv = $('b-view');
   bv.textContent = { hidden: 'NASCOSTO', question: 'IN ONDA · DOMANDA', results: 'IN ONDA · RISULTATI' }[live.view];
   bv.className = 'badge' + (live.view !== 'hidden' ? ' on' : '');
@@ -351,7 +369,7 @@ function render() {
       row.className = 'res' + (active.right === l ? ' right' : '');
       row.dataset.letter = l;
       row.innerHTML = `<div class="lt">${l.toUpperCase()}</div><div class="tx"><div></div><div class="trk"><i></i></div></div><div class="n"></div>`;
-      row.querySelector('.tx div').textContent = text + (active.right === l ? ' ✓' : '');
+      row.querySelector('.tx div').textContent = (active.quick ? 'Opzione ' + l.toUpperCase() : text) + (active.right === l ? ' ✓' : '');
       box.appendChild(row);
       const b = document.createElement('button');
       b.className = 'btn small'; b.textContent = l.toUpperCase(); b.title = 'Aggiunge un voto di prova per ' + l.toUpperCase();
@@ -386,12 +404,14 @@ function move(i, d) {
 
 // ---------- comandi ----------
 document.querySelectorAll('[data-cmd]').forEach((b) => { b.onclick = () => cmd(b.dataset.cmd); });
+document.querySelectorAll('[data-quick]').forEach((b) => { b.onclick = () => { cmd('quick?n=' + b.dataset.quick); b.blur(); }; });
 $('c-open').onclick = () => cmd(state.live.open ? 'close' : 'open');
 $('c-reset').onclick = () => { if (confirm('Azzerare i voti di questo sondaggio?')) cmd('reset'); };
 document.addEventListener('keydown', (e) => {
   if (!state || e.metaKey || e.ctrlKey || e.altKey) return;
   if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
   const map = { q: 'question', r: 'results', h: 'hide', ' ': 'toggle', ArrowRight: 'next', ArrowLeft: 'prev', v: state.live.open ? 'close' : 'open' };
+  if (/^[2-6]$/.test(e.key)) { e.preventDefault(); cmd('quick?n=' + e.key); return; }
   const c = map[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (c) { e.preventDefault(); cmd(c); }
 });

@@ -49,7 +49,19 @@ const live = {
 };
 let anonSeq = 0;
 
-const activePoll = () => store.polls.find((p) => p.id === live.activeId) || null;
+// Sondaggio rapido: solo lettere, senza domanda né testi. Vive in memoria, non nell'elenco.
+const QUICK_ID = 'quick';
+let quickPoll = null;
+const activePoll = () =>
+  (live.activeId === QUICK_ID ? quickPoll : store.polls.find((p) => p.id === live.activeId)) || null;
+function startQuick(n) {
+  const count = Math.min(Math.max(Number.parseInt(n, 10) || 4, 2), LETTERS.length);
+  quickPoll = { id: QUICK_ID, quick: true, title: '', options: Array(count).fill(''), right: '' };
+  live.activeId = QUICK_ID;
+  delete live.votes[QUICK_ID];
+  live.lastVote = null; live.reveal = false;
+  live.open = true; live.view = 'results';      // parte subito: voto aperto e percentuali in diretta
+}
 
 function tally(poll) {
   const counts = {};
@@ -69,6 +81,7 @@ function snapshot() {
       ...p,
       total: Object.keys(live.votes[p.id] || {}).length,
     })),
+    activePoll: poll,
     live: {
       activeId: poll ? poll.id : null,
       view: poll ? live.view : 'hidden',
@@ -222,8 +235,11 @@ const server = http.createServer(async (req, res) => {
     const cmd = p.slice('/control/'.length);
     if (cmd === 'activate') {
       if (!activate(url.searchParams.get('id'))) return json(res, 404, { ok: false, error: 'sondaggio non trovato' });
+    } else if (/^quick[2-6]?$/.test(cmd)) {
+      // /control/quick?n=5 oppure /control/quick5 (comodo per Stream Deck)
+      startQuick(cmd.slice(5) || url.searchParams.get('n'));
     } else if (COMMANDS[cmd]) COMMANDS[cmd]();
-    else return json(res, 404, { ok: false, error: `comando sconosciuto: ${cmd}`, commands: [...Object.keys(COMMANDS), 'activate'] });
+    else return json(res, 404, { ok: false, error: `comando sconosciuto: ${cmd}`, commands: [...Object.keys(COMMANDS), 'activate', 'quick'] });
     broadcast();
     const s = snapshot();
     return json(res, 200, { ok: true, cmd, view: s.live.view, open: s.live.open, overlays: s.overlays });

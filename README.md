@@ -36,6 +36,15 @@ puoi incollare anche il link intero: viene tenuto solo l'ID.
 - Un voto per persona: chi riscrive cambia il proprio voto.
 - I voti contano solo a votazione aperta. "Mostra domanda" la apre da sola.
 
+## Sondaggio rapido (solo lettere)
+
+Per le domande già mostrate nelle slide: l'overlay mostra solo le lettere, grandi,
+con le percentuali in diretta. Nessuna domanda e nessun testo da preparare.
+
+Nel pannello premi **A–D** o **A–E** (tasti `4` e `5`; da 2 a 6 opzioni). Parte
+subito: azzera i voti, apre il voto e mostra i risultati. Ripremi per la domanda
+successiva. Da Stream Deck: `/control/quick4`, `/control/quick5`.
+
 ## Comandi (pannello, tastiera, Stream Deck)
 
 Ogni comando è anche una richiesta GET, utilizzabile da Stream Deck:
@@ -52,3 +61,4 @@ Ogni comando è anche una richiesta GET, utilizzabile da Stream Deck:
 | `next` / `prev`  | → ← | Sondaggio successivo o precedente     |
 | `reveal`   |        | Evidenzia la risposta corretta, se c'è    |
 | `reset`    |        | Azzera i voti del sondaggio attivo        |
+| `quick4`, `quick5` | 2–6 | Avvia un sondaggio rapido con N lettere |
