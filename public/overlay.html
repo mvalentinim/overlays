@@ -112,7 +112,7 @@
     <div class="head">
       <h1 id="title"></h1>
       <div class="meta">
-        <div class="hint">Rispondi in chat con la lettera</div>
+        <div class="hint" id="hint">Rispondi in chat con la lettera</div>
         <div class="votes"><b id="total">0</b><span id="total-label">voti</span></div>
       </div>
     </div>
@@ -123,6 +123,11 @@
 const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f'];
 const $ = (id) => document.getElementById(id);
 let renderedKey = '';
+// Testi predefiniti mostrati al pubblico, per lingua (impostazione "Lingua dell'overlay").
+const TEXTS = {
+  it: { hint: 'Rispondi in chat con la lettera', vote: 'voto', votes: 'voti' },
+  en: { hint: 'Type your letter in the chat', vote: 'vote', votes: 'votes' },
+};
 // ?preview: anteprima nel pannello di regia, non legge la chat.
 const PREVIEW = new URLSearchParams(location.search).has('preview');
 
@@ -131,6 +136,10 @@ function render(state) {
   const poll = state.activePoll;
   document.body.dataset.pos = settings.position || 'bottom';
   document.body.dataset.reveal = live.reveal ? '1' : '0';
+  const lang = TEXTS[settings.lang] ? settings.lang : 'it';
+  const t = TEXTS[lang];
+  document.documentElement.lang = lang;
+  $('hint').textContent = t.hint;
 
   if (!poll) { document.body.dataset.view = 'hidden'; connectChat(settings); return; }
   document.body.dataset.quick = poll.quick ? '1' : '0';
@@ -159,7 +168,7 @@ function render(state) {
 
   const total = live.total || 0;
   $('total').textContent = total;
-  $('total-label').textContent = total === 1 ? 'voto' : 'voti';
+  $('total-label').textContent = total === 1 ? t.vote : t.votes;
   document.querySelectorAll('.opt').forEach((opt) => {
     const pct = total ? Math.round(((live.counts[opt.dataset.letter] || 0) / total) * 100) : 0;
     opt.querySelector('.pct').textContent = pct + '%';

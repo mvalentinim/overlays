@@ -227,10 +227,13 @@
           <label>Posizione dell'overlay
             <select id="s-position"><option value="bottom">In basso</option><option value="center">Al centro</option><option value="top">In alto</option></select>
           </label>
+          <label>Lingua dell'overlay
+            <select id="s-lang"><option value="it">Italiano</option><option value="en">English</option></select>
+          </label>
         </div>
         <div class="rowbtns" style="margin-top:10px"><button class="btn primary" type="submit">Salva impostazioni</button><span class="note" id="s-saved" style="margin:0;align-self:center"></span></div>
       </form>
-      <p class="note">L'ID sessione è la parte dopo <code>session=</code> nei link che Social Stream Ninja ti mostra. È l'overlay aperto in OBS a leggere la chat: i voti arrivano solo mentre la sorgente Browser è attiva.</p>
+      <p class="note">L'ID sessione è la parte dopo <code>session=</code> nei link che Social Stream Ninja ti mostra. È l'overlay aperto in OBS a leggere la chat: i voti arrivano solo mentre la sorgente Browser è attiva. La lingua cambia subito i testi predefiniti dell'overlay, come l'invito a rispondere in chat e il conteggio dei voti; domande e risposte restano come le scrivi.</p>
     </section>
   </div>
 </div>
@@ -394,6 +397,9 @@ function render() {
     $('s-password').value = settings.password || '';
     $('s-position').value = settings.position || 'bottom';
   }
+  if (document.activeElement !== $('s-lang')) {
+    $('s-lang').value = settings.lang === 'en' ? 'en' : 'it';
+  }
 }
 function move(i, d) {
   const ids = state.polls.map((p) => p.id);
@@ -424,6 +430,8 @@ $('settings').onsubmit = async (e) => {
   await api('/api/settings', 'POST', { sessionId: $('s-session').value, password: $('s-password').value, position: $('s-position').value });
   settingsDirty = false; $('s-saved').textContent = 'Salvato';
 };
+// La lingua si applica subito, senza passare da "Salva impostazioni".
+$('s-lang').onchange = () => api('/api/settings', 'POST', { lang: $('s-lang').value });
 $('url').value = location.origin + '/overlay';
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('url').value); } catch { $('url').select(); document.execCommand('copy'); }

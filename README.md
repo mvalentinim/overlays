@@ -22,7 +22,9 @@ Non ci sono dipendenze da installare. Sondaggi e impostazioni sono salvati in
    1920 x 1080. Lo sfondo è trasparente.
 2. Nel pannello, sezione Impostazioni, inserisci l'**ID sessione** di Social Stream
    Ninja (la parte dopo `session=` nei suoi link).
-3. Crea i sondaggi: a mano oppure incollando il testo "Domanda: ... * A. ... * B. ...".
+3. Scegli la **Lingua dell'overlay** (Italiano o English): traduce i testi predefiniti
+   mostrati al pubblico, come l'invito a rispondere in chat e il conteggio dei voti.
+4. Crea i sondaggi: a mano oppure incollando il testo "Domanda: ... * A. ... * B. ...".
 
 È l'overlay aperto in OBS a ricevere la chat e a inoltrare i voti al server.
 Ascolta entrambi i canali di Social Stream Ninja: quello diretto (P2P) e il relay

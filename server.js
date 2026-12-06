@@ -14,7 +14,7 @@ const PORT = Number(process.env.PORT) || 4330;
 const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
 // ---- dati persistenti: sondaggi + impostazioni ----
-let store = { settings: { sessionId: '', password: '', position: 'bottom' }, polls: [] };
+let store = { settings: { sessionId: '', password: '', position: 'bottom', lang: 'it' }, polls: [] };
 try {
   const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
   store = { settings: { ...store.settings, ...saved.settings }, polls: saved.polls || [] };
@@ -226,7 +226,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (p === '/api/settings' && req.method === 'POST') {
     const body = await readBody(req);
-    for (const k of ['sessionId', 'password', 'position']) {
+    for (const k of ['sessionId', 'password', 'position', 'lang']) {
       if (typeof body[k] === 'string') store.settings[k] = k === 'sessionId' ? normalizeSession(body[k]) : body[k].trim();
     }
     persist(); broadcast();
