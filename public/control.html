@@ -431,7 +431,13 @@ $('copy').onclick = async () => {
 };
 
 buildOptionRows();
-new EventSource('/api/stream?role=control').onmessage = (e) => { state = JSON.parse(e.data); render(); };
+let loadedVersion = null;
+new EventSource('/api/stream?role=control').onmessage = (e) => {
+  state = JSON.parse(e.data);
+  if (loadedVersion === null) loadedVersion = state.pageVersion;
+  else if (state.pageVersion && state.pageVersion !== loadedVersion) { location.reload(); return; }
+  render();
+};
 </script>
 </body>
 </html>

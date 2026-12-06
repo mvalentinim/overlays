@@ -171,9 +171,16 @@ function render(state) {
 }
 
 // ---- stato dal server locale ----
+let loadedVersion = null;
 function connectState() {
   const es = new EventSource('/api/stream?role=' + (PREVIEW ? 'preview' : 'overlay'));
-  es.onmessage = (e) => render(JSON.parse(e.data));
+  es.onmessage = (e) => {
+    const state = JSON.parse(e.data);
+    // Pagine aggiornate sul server: ricarica, così OBS non resta su una versione vecchia.
+    if (loadedVersion === null) loadedVersion = state.pageVersion;
+    else if (state.pageVersion && state.pageVersion !== loadedVersion) { location.reload(); return; }
+    render(state);
+  };
 }
 connectState();
 

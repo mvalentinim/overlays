@@ -82,6 +82,7 @@ function snapshot() {
       total: Object.keys(live.votes[p.id] || {}).length,
     })),
     activePoll: poll,
+    pageVersion: pageVersion(),
     live: {
       activeId: poll ? poll.id : null,
       view: poll ? live.view : 'hidden',
@@ -94,6 +95,12 @@ function snapshot() {
     },
     overlays: [...clients].filter((c) => c.role === 'overlay').length,
   };
+}
+
+// Cambia quando vengono aggiornate le pagine: l'overlay in OBS si ricarica da solo.
+function pageVersion() {
+  try { return ['overlay.html', 'control.html'].map((f) => fs.statSync(path.join(PUBLIC, f)).mtimeMs).join('-'); }
+  catch { return ''; }
 }
 
 // ---- SSE ----
