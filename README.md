@@ -45,7 +45,17 @@ con le percentuali in diretta. Nessuna domanda e nessun testo da preparare.
 
 Nel pannello premi **A–D** o **A–E** (tasti `4` e `5`; da 2 a 6 opzioni). Parte
 subito: azzera i voti, apre il voto e mostra i risultati. Ripremi per la domanda
-successiva. Da Stream Deck: `/control/quick4`, `/control/quick5`.
+successiva.
+
+Da Stream Deck, con un solo tasto per tipo (azione Sistema > Sito web, con
+"Richiesta GET in background" attiva):
+
+    http://127.0.0.1:4330/control/quicktoggle4
+    http://127.0.0.1:4330/control/quicktoggle5
+
+Prima pressione: avvia il sondaggio (voti azzerati, voto aperto, percentuali in
+diretta). Seconda pressione: nasconde l'overlay, chiude il voto e azzera.
+`/control/quick4` e `/control/quick5` avviano soltanto.
 
 ## Comandi (pannello, tastiera, Stream Deck)
 

@@ -242,11 +242,17 @@ const server = http.createServer(async (req, res) => {
     const cmd = p.slice('/control/'.length);
     if (cmd === 'activate') {
       if (!activate(url.searchParams.get('id'))) return json(res, 404, { ok: false, error: 'sondaggio non trovato' });
+    } else if (/^quicktoggle[2-6]?$/.test(cmd)) {
+      // Un solo tasto Stream Deck: 1ª pressione avvia, 2ª nasconde, chiude il voto e azzera.
+      const n = Number(cmd.slice(11) || url.searchParams.get('n')) || 4;
+      const onAir = live.activeId === QUICK_ID && quickPoll && quickPoll.options.length === n && live.view !== 'hidden';
+      if (onAir) { live.view = 'hidden'; live.open = false; delete live.votes[QUICK_ID]; live.lastVote = null; }
+      else startQuick(n);
     } else if (/^quick[2-6]?$/.test(cmd)) {
       // /control/quick?n=5 oppure /control/quick5 (comodo per Stream Deck)
       startQuick(cmd.slice(5) || url.searchParams.get('n'));
     } else if (COMMANDS[cmd]) COMMANDS[cmd]();
-    else return json(res, 404, { ok: false, error: `comando sconosciuto: ${cmd}`, commands: [...Object.keys(COMMANDS), 'activate', 'quick'] });
+    else return json(res, 404, { ok: false, error: `comando sconosciuto: ${cmd}`, commands: [...Object.keys(COMMANDS), 'activate', 'quick', 'quicktoggle'] });
     broadcast();
     const s = snapshot();
     return json(res, 200, { ok: true, cmd, view: s.live.view, open: s.live.open, overlays: s.overlays });
